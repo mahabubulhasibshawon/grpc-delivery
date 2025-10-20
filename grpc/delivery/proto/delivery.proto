@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package delivery;
+
+option go_package = "grpc/delivery/proto";
+
+service DeliveryService {
+    rpc CreateDelivery(CreateDeliveryRequest) returns (CreateDeliveryResponse);
+    rpc ListDeliveries(ListDeliveriesRequest) returns (ListDeliveriesResponse);
+    rpc UpdateDeliveryStatus(UpdateDeliveryStatusRequest) returns (CommonResponse);
+    rpc CancelDelivery(CancelDeliveryRequest) returns (CommonResponse);
+}
+
+message CreateDeliveryRequest {
+  string sender_name = 1;
+  string sender_phone = 2;
+  string pickup_address = 3;
+  string receiver_name = 4;
+  string receiver_phone = 5;
+  string receiver_address = 6;
+  double package_weight = 7;
+  double amount_to_collect = 8;
+  string package_description = 9;
+  string delivery_type = 10;
+  string token = 11;
+}
+
+message CreateDeliveryResponse {
+  string tracking_id = 1;
+  DeliveryStatus delivery_status = 2;
+  double delivery_fee = 3;
+  double cod_fee = 4;
+  string message = 5;
+}
+
+message ListDeliveriesRequest {
+  int32 limit = 1;
+  int32 page = 2;
+  DeliveryStatus status = 3; // e.g. "active", "completed"
+}
+
+message Delivery {
+  string tracking_id = 1;
+  string sender_name = 2;
+  string sender_phone = 3;
+  string receiver_name = 4;
+  string receiver_phone = 5;
+  string pickup_address = 6;
+  string receiver_address = 7;
+  double package_weight = 8;
+  double delivery_fee = 9;
+  double cod_fee = 10;
+  double amount_to_collect = 11;
+  string delivery_type = 12;
+  DeliveryStatus delivery_status = 13;
+}
+
+enum DeliveryStatus {
+  UNKNOWN = 0;
+  PENDING = 1;
+  IN_TRANSIT = 2;
+  DELIVERED = 3;
+  CANCELLED = 4;
+}
+
+
+message ListDeliveriesResponse {
+  repeated Delivery deliveries = 1;
+  int32 total = 2;
+  int32 current_page = 3;
+  int32 last_page = 4;
+  string message = 5;
+}
+
+message UpdateDeliveryStatusRequest {
+  string tracking_id = 1;
+  DeliveryStatus status = 2; // e.g. "Delivered", "In Transit", "Cancelled"
+}
+
+message CommonResponse {
+  string message = 1;
+  string type = 2; // success or error
+  int32 code = 3;
+}
+
+message CancelDeliveryRequest {
+    string tracking_id = 1;
+}
+
